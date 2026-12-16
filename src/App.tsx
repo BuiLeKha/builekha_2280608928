@@ -147,7 +147,7 @@ export default function App() {
     });
   }, []);
 
-  // Kiểm tra phiên đăng nhập HTTP-only cookie khi mở ứng dụng
+  // Kiểm tra phiên đăng nhập localStorage khi mở ứng dụng
   useEffect(() => {
     setOnSessionExpired(() => {
       clearSensitiveState();
@@ -1053,7 +1053,7 @@ export default function App() {
         <footer className="border-t border-slate-200/70 bg-white/60 mt-4">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-7 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <span>Sổ Chi Tiêu — Quản lý Chi tiêu Cá nhân</span>
-            <span>Dữ liệu được phân tách riêng biệt theo từng tài khoản.</span>
+            <span>Dữ liệu lưu trên trình duyệt và phân tách theo từng tài khoản.</span>
           </div>
         </footer>
       </div>

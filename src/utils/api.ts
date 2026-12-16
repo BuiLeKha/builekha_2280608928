@@ -1,3 +1,5 @@
+import { LocalStoreError, localStore } from './localStore';
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -8,76 +10,40 @@ export class ApiError extends Error {
 }
 
 let onSessionExpiredHandler: (() => void) | null = null;
-let refreshPromise: Promise<boolean> | null = null;
 
 export function setOnSessionExpired(handler: (() => void) | null) {
   onSessionExpiredHandler = handler;
-}
-
-async function tryRefreshSession(): Promise<boolean> {
-  if (!refreshPromise) {
-    refreshPromise = fetch('/api/auth/refresh', {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'X-Requested-With': 'fetch',
-        'Content-Type': 'application/json',
-      },
-    })
-      .then((res) => res.ok)
-      .catch(() => false)
-      .finally(() => {
-        refreshPromise = null;
-      });
-  }
-  return refreshPromise;
 }
 
 export async function apiFetch<T>(
   path: string,
   options: RequestInit & { skipAuthRefresh?: boolean } = {}
 ): Promise<T> {
-  const { skipAuthRefresh, headers, ...rest } = options;
-  const mergedHeaders = new Headers(headers);
-  if (!mergedHeaders.has('X-Requested-With')) {
-    mergedHeaders.set('X-Requested-With', 'fetch');
-  }
-  if (rest.body && typeof rest.body === 'string' && !mergedHeaders.has('Content-Type')) {
-    mergedHeaders.set('Content-Type', 'application/json');
-  }
+  const { skipAuthRefresh, method = 'GET', body } = options;
 
-  let res = await fetch(path, {
-    ...rest,
-    credentials: 'include',
-    headers: mergedHeaders,
-  });
-
-  if (res.status === 401 && !skipAuthRefresh && !path.startsWith('/api/auth/')) {
-    const refreshed = await tryRefreshSession();
-    if (refreshed) {
-      res = await fetch(path, {
-        ...rest,
-        credentials: 'include',
-        headers: mergedHeaders,
-      });
-    } else {
-      onSessionExpiredHandler?.();
+  let parsedBody: unknown = undefined;
+  if (typeof body === 'string' && body.length > 0) {
+    try {
+      parsedBody = JSON.parse(body);
+    } catch {
+      throw new ApiError('Dữ liệu yêu cầu không hợp lệ.', 400);
     }
+  } else if (body !== undefined && body !== null) {
+    parsedBody = body;
   }
 
-  let data: Record<string, unknown> = {};
-  const contentType = res.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
-    data = (await res.json()) as Record<string, unknown>;
+  try {
+    return await localStore.handleRequest<T>(path, method, parsedBody);
+  } catch (err) {
+    if (err instanceof LocalStoreError) {
+      if (err.status === 401 && !skipAuthRefresh && !path.startsWith('/api/auth/')) {
+        onSessionExpiredHandler?.();
+      }
+      throw new ApiError(err.message, err.status);
+    }
+    throw new ApiError(
+      err instanceof Error ? err.message : 'Đã xảy ra lỗi không xác định.',
+      500
+    );
   }
-
-  if (!res.ok) {
-    const message =
-      typeof data.error === 'string'
-        ? data.error
-        : `Đã xảy ra lỗi (${res.status}). Vui lòng thử lại.`;
-    throw new ApiError(message, res.status);
-  }
-
-  return data as T;
 }

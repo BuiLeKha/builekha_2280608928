@@ -664,7 +664,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 <form onSubmit={handleForgotStep2} noValidate className="space-y-3.5">
                   {devPreviewOtp && (
                     <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                      Mã OTP kiểm thử (môi trường nội bộ):{' '}
+                      Mã OTP đặt lại mật khẩu (tạo cục bộ trên trình duyệt):{' '}
                       <strong className="font-mono tracking-wider">{devPreviewOtp}</strong>
                     </div>
                   )}
@@ -746,7 +746,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         {/* Minimal Security Guarantee Note */}
         <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 text-center">
           <Lock aria-hidden="true" className="w-3 h-3 shrink-0" />
-          <span>Mật khẩu được mã hóa an toàn · Phiên xác thực HTTP-only cookie</span>
+          <span>Mật khẩu được mã hóa · Dữ liệu lưu trực tiếp trên trình duyệt (localStorage)</span>
         </p>
       </div>
     </div>

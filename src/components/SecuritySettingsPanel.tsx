@@ -523,7 +523,7 @@ export function SecuritySettingsPanel({
                         )}
                       </p>
                       <p className="text-xs text-slate-500 tabular-nums mt-0.5 truncate">
-                        IP {ses.ip} · Hoạt động {formatTimeVi(ses.lastUsedAt)}
+                        {ses.ip} · Hoạt động {formatTimeVi(ses.lastUsedAt)}
                       </p>
                     </div>
                   </div>
